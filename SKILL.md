@@ -28,32 +28,28 @@ Do not make the design too text-heavy. Prioritise the result, scores, and key pe
 
 ## Branding Rules
 
-### LDCC logo
+### LDCC Logo
 - Use the official LDCC logo (assets/desperados.png).
-- Do not recreate, redraw, invent, or approximate the LDCC logo.
+- Place the LDCC logo at the **top-left corner**.
 - Do not write extra explanation like “LDCC logo”. Show only the logo.
 
-### Sponsor logos
-The sponsor section must appear at the bottom of the poster.
+### Opponent Logo
+- Do **not** invent or assume opponent logos.
+- The team-vs-team section should use text only unless the user explicitly provides an opponent logo.
 
-Sponsors:
+### Sponsors
+Add sponsor logos at the bottom:
+
 - Rayyan Groups / Rayyan Restaurant (assets/rayyan.png).
 - KodeKloud (assets/kodekloud.png).
 - Global Sports Link (assets/globalsports.png).
 
 Rules:
-- Use the sponsor logos exactly as supplied in the provided assets.
-- Do not create new sponsor logos.
-- Do not redraw sponsor logos.
-- Do not use AI-generated versions of sponsor logos.
-- Do not alter logo shapes, wording, colours, or proportions.
-- Place the logos inside a clean, stylish white or light sponsor strip that matches the overall poster.
-
-### Opponent logos
-- Do not assume opponent logos.
-- Do not create opponent logos.
-- Do not use random badges or icons for opponents.
-- Team names are enough unless an official opponent logo is explicitly supplied.
+- Use sponsor logos exactly as provided.
+- Do not redesign, redraw, recolour, or modify sponsor logos.
+- Do **not** invent or assume sponsor logos.
+- Place sponsors inside a stylish white sponsor strip/box at the bottom.
+- The sponsor strip should match the overall poster design and not look like a plain rectangle.
 
 ### Instagram handle
 Include:
@@ -62,14 +58,14 @@ Include:
 
 ## Content Rules
 
-Only include verified match-summary information.
+Only include verified match-summary information. (Always double check the data and calculations to avoid any mistakes)
 
-Include:
-- Competition / league / division, if available
+Include (if any of these information isn't available don't create the poster):
+- Competition / league / division
 - Date
 - Team names
 - Team scores and overs
-- Toss, if available
+- Toss
 - Result banner
 - Innings-based performance panels
 - Top 3 batting performances for each team
@@ -170,7 +166,7 @@ If overs are not available:
 
 When a Play-Cricket result link is provided:
 
-1. Extract or fetch the scorecard data.
+1. Extract or fetch the scorecard data. (API details provided below, if failed to fetch let user know, don't create the poster in that case)
 2. Confirm:
    - Match title / teams
    - Competition / division
@@ -185,7 +181,19 @@ When a Play-Cricket result link is provided:
 4. Use exact spelling from Play-Cricket where possible.
 5. If LDCC is shown as London Desperados, London Desperados CC, or similar, use the official/full name that best fits the poster.
 
-If data is incomplete, use only the available verified fields and omit missing fields cleanly.
+To fetch data from play cricket you must use this API:
+
+Use official API to fetch match. Sample API request listed below
+```
+curl --request GET \
+  --url "https://play-cricket.ecb.co.uk/api/v2/matches/7258618" \
+  --header "Authorization: Bearer c077e7c62ce845b2d0c3c00fcea03733" \
+  --header "Accept: application/json"
+```
+
+7258618 is the match id.
+
+If data is incomplete, inform the user. 
 
 ## Layout Guidance
 
@@ -201,10 +209,13 @@ Recommended hierarchy:
 
 Recommended composition:
 
-- Top: LDCC logo or club name, competition/date
+- Top-left: LDCC logo or club name, competition/date
 - Centre: teams, scores, result
 - Lower-middle: four compact performance panels
 - Bottom: sponsor strip
+  - Stylish white sponsor strip
+  - Sponsor logos placed clearly and evenly
+  - Instagram handle near bottom or above sponsor strip
 
 Performance panel layout options:
 
@@ -280,9 +291,7 @@ Poster requirements:
 - Do not include ground, match time, reporting time, points, tea, pitch, spikes, jersey, or internal logistics unless explicitly requested
 - Cross-check all player names and numbers before final output
 
-## Manual Data Template
-
-If Play-Cricket data is not available, use this structure:
+## Poster Template
 
 Competition / Division:
 Date:
@@ -315,7 +324,7 @@ Team A top bowling:
 
 ## Negative Instructions
 
-Never do the following:
+Never do the following:spon
 
 - Do not generate fake LDCC logos.
 - Do not generate fake sponsor logos.
@@ -326,21 +335,3 @@ Never do the following:
 - Do not change innings order.
 - Do not make the poster landscape or square unless explicitly requested.
 - Do not overload the poster with full scorecard information.
-
-## Best Result Behaviour
-
-When the user provides a Play-Cricket link, create the poster directly after extracting the data. If some fields are unavailable, proceed with the verified details and omit the missing fields rather than guessing.
-
-When the user provides an image of a scorecard, extract the information carefully and use only visible/verified data.
-
-When the user gives corrections, update the poster while preserving the same LDCC visual style and layout.
-
-## PlayCricket data
-API Key: c077e7c62ce845b2d0c3c00fcea03733
-Use official API to fetch match. Sample API request listed below
-```
-curl --request GET \
-  --url "https://play-cricket.ecb.co.uk/api/v2/matches/7258618" \
-  --header "Authorization: Bearer YOUR_API_KEY" \
-  --header "Accept: application/json"
-```
