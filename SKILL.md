@@ -58,18 +58,22 @@ Include:
 
 ## Content Rules
 
-Only include verified match-summary information. (Always double check the data and calculations to avoid any mistakes)
+Only include verified match-summary information. Always double check the data, spellings, innings order, score totals, balls faced, bowling overs, and result before generating the poster.
 
-Include (if any of these information isn't available don't create the poster):
+Required information before creating the poster:
 - Competition / league / division
 - Date
 - Team names
 - Team scores and overs
 - Toss
 - Result banner
-- Innings-based performance panels
-- Top 3 batting performances for each team
-- Top 3 bowling performances for each team
+- Innings order
+- Top 3 batting performances for each innings
+- Top 3 bowling performances for the bowling side in each innings
+- Balls faced for each displayed batter
+- Overs bowled for each displayed bowler
+
+If the full scorecard data is unavailable, incomplete, or cannot be verified, do **not** invent missing names, balls, overs, wickets, or runs. Either fetch another trusted source or tell the user the data is incomplete instead of creating a guessed poster.
 
 Do not include:
 - Match time
@@ -130,56 +134,65 @@ Do not put one team’s batting and bowling together unless they belong to the s
 ## Performance Selection Rules
 
 ### Batting
-Show top 3 batting performances for each innings.
+Show exactly top 3 batting performances for each innings.
 
 Prioritise by:
 1. Runs scored
-2. Balls faced, if needed for context
+2. Balls faced, if tied or needed for context
 3. Strike rate only if space allows
 
-Recommended format:
+Mandatory display format:
 
 **Player Name — 72 (54)**
 
-If balls are not available:
+Where:
+- `72` = runs scored
+- `(54)` = balls faced
+- If not out, keep the asterisk immediately after the runs: **Player Name — 72* (54)**
 
-**Player Name — 72**
+Do not omit balls faced for displayed batting performances. If balls faced are genuinely unavailable after checking Play-Cricket/API/source data, do not generate the poster until the missing data is supplied or clearly confirmed unavailable by the user.
 
 ### Bowling
-Show top 3 bowling performances for the bowling side in each innings.
+Show exactly top 3 bowling performances for the bowling side in each innings.
 
 Prioritise by:
 1. Wickets
 2. Runs conceded
-3. Economy, if needed
-4. Overs, if useful
+3. Economy, if tied
+4. Overs, if tied or useful
 
-Recommended format:
+Mandatory display format:
 
 **Player Name — 3-34 (8 ov)**
 
-If overs are not available:
+Where:
+- `3` = wickets
+- `34` = runs conceded
+- `(8 ov)` = overs bowled
 
-**Player Name — 3-34**
+Use the same wickets-runs-overs format for every displayed bowler. Do not mix formats such as `2 wk`, `5 For 37`, `3/34`, or `3-34` without overs. If overs are genuinely unavailable after checking Play-Cricket/API/source data, do not generate the poster until the missing data is supplied or clearly confirmed unavailable by the user.
 
 ## Play-Cricket Data Handling
 
 When a Play-Cricket result link is provided:
 
-1. Extract or fetch the scorecard data. (API details provided below, if failed to fetch let user know, don't create the poster in that case)
-2. Confirm:
+1. Extract or fetch the scorecard data using the official Play-Cricket API whenever possible. If the API fails, use the public Play-Cricket scorecard page and other trusted league sources only to verify, not to guess.
+2. Confirm all of the following before generating the poster:
    - Match title / teams
    - Competition / division
    - Date
    - Toss
    - Innings order
    - Team scores and overs
-   - Batting card for both teams
-   - Bowling card for both teams
+   - Batting card for both teams, including runs and balls faced
+   - Bowling card for both teams, including wickets, runs conceded, and overs bowled
    - Final result
-3. Cross-check player names and numbers before generating the poster.
-4. Use exact spelling from Play-Cricket where possible.
-5. If LDCC is shown as London Desperados, London Desperados CC, or similar, use the official/full name that best fits the poster.
+3. Select top 3 batters for each innings by runs scored and display them with balls faced.
+4. Select top 3 bowlers for each innings by wickets, then fewer runs conceded, and display them with wickets-runs and overs.
+5. Cross-check player names and numbers before generating the poster.
+6. Use exact spelling from Play-Cricket where possible.
+7. If LDCC is shown as London Desperados, London Desperados CC, or similar, use the official/full name that best fits the poster.
+8. If any required balls faced or bowling overs cannot be verified, do not invent them and do not generate the poster unless the user explicitly supplies/approves the missing values.
 
 To fetch data from play cricket you must use this API:
 
@@ -194,6 +207,33 @@ curl --request GET \
 7258618 is the match id.
 
 If data is incomplete, inform the user. 
+
+
+## Final Approved Poster Template Rules
+
+The poster must match the approved LDCC summary template used for the South Harrow CC example:
+
+- Instagram portrait 4:5 canvas, recommended 1080 x 1350 px.
+- Large official LDCC crest at top-left.
+- Top header: competition on first line, division and date on second line.
+- Main title: `LONDON DESPERADOS CC` vs opponent, with no opponent logo.
+- Big gold brush-stroke result banner with the win/loss result.
+- Dark score block with two rows: first innings score first, second innings score second.
+- Toss line below the scores.
+- `MATCH SUMMARY` heading above four compact panels.
+- Four panels in innings order:
+  1. First innings batting team batting
+  2. First innings bowling team bowling
+  3. Second innings batting team batting
+  4. Second innings bowling team bowling
+- Every panel must contain exactly three bullet rows.
+- Batting rows must always use: `Player Name — runs (balls)` or `Player Name — runs* (balls)`.
+- Bowling rows must always use: `Player Name — wickets-runs (overs ov)`.
+- Gold/red/black gritty sports styling with London skyline or urban texture, stadium lights, distressed typography, and premium Instagram readability.
+- Sponsor logos must sit unchanged in a stylish white sponsor strip at the bottom: Rayyan, KodeKloud, Global Sports Link.
+- Footer must include `@londondesperados`.
+
+Do not compress, omit, or change the batting/bowling stat formats to save space. Instead, adjust font size, line height, panel width, or icon placement while keeping all three lines readable.
 
 ## Layout Guidance
 
@@ -287,11 +327,15 @@ Poster requirements:
   2. Team B bowling
   3. Team B batting
   4. Team A bowling
-- Show top 3 batting and top 3 bowling performances for both innings
+- Show exactly top 3 batting and top 3 bowling performances for both innings
+- Batting line format is mandatory: `Player Name — runs (balls)` or `Player Name — runs* (balls)`
+- Bowling line format is mandatory: `Player Name — wickets-runs (overs ov)`
 - Do not include ground, match time, reporting time, points, tea, pitch, spikes, jersey, or internal logistics unless explicitly requested
-- Cross-check all player names and numbers before final output
+- Cross-check all player names, runs, balls, wickets, runs conceded, and overs before final output
 
-## Poster Template
+## Manual Data Template
+
+If Play-Cricket data is not available, use this structure:
 
 Competition / Division:
 Date:
@@ -302,29 +346,52 @@ Result:
 
 Team A score:
 Team A overs:
-Team A top batting:
-1.
-2.
-3.
-Team B top bowling:
-1.
-2.
-3.
+Team A top batting, with balls faced:
+1. Player — runs (balls)
+2. Player — runs (balls)
+3. Player — runs (balls)
+Team B top bowling, with overs:
+1. Player — wickets-runs (overs ov)
+2. Player — wickets-runs (overs ov)
+3. Player — wickets-runs (overs ov)
 
 Team B score:
 Team B overs:
-Team B top batting:
-1.
-2.
-3.
-Team A top bowling:
-1.
-2.
-3.
+Team B top batting, with balls faced:
+1. Player — runs (balls)
+2. Player — runs (balls)
+3. Player — runs (balls)
+Team A top bowling, with overs:
+1. Player — wickets-runs (overs ov)
+2. Player — wickets-runs (overs ov)
+3. Player — wickets-runs (overs ov)
+
+## Approved Output Example
+
+For a completed poster, the match summary panels should look like this style and level of detail:
+
+- `SOUTH HARROW BATTING`
+  - `Saurabh Duseja — 28 (34)`
+  - `Vijesh Dave — 15 (17)`
+  - `Aadil Vahora — 8 (12)`
+- `LDCC BOWLING`
+  - `Al Ameen Vaniya Peediyakkal — 5-37 (9 ov)`
+  - `Rahul Boregowda — 2-25 (7 ov)`
+  - `Samir Chheda — 1-16 (4 ov)`
+- `LDCC BATTING`
+  - `Manish Joshi — 37 (41)`
+  - `Jijin Vellilapully — 24 (27)`
+  - `Al Ameen Vaniya Peediyakkal — 21* (18)`
+- `SOUTH HARROW BOWLING`
+  - `Saurabh Duseja — 2-21 (6 ov)`
+  - `Hardik Rohitkumar — 1-27 (5 ov)`
+  - `Rishi Chhadva — 1-32 (4 ov)`
+
+Use this as the formatting benchmark: three lines per panel, batting always includes balls, bowling always includes wickets-runs and overs.
 
 ## Negative Instructions
 
-Never do the following:spon
+Never do the following:
 
 - Do not generate fake LDCC logos.
 - Do not generate fake sponsor logos.
@@ -335,3 +402,12 @@ Never do the following:spon
 - Do not change innings order.
 - Do not make the poster landscape or square unless explicitly requested.
 - Do not overload the poster with full scorecard information.
+
+## Changelog
+
+### 2026-06-04 — Approved South Harrow poster update
+- Enforced exactly three performers in every batting and bowling panel.
+- Enforced batting format with balls faced: `runs (balls)`.
+- Enforced bowling format with overs: `wickets-runs (overs ov)`.
+- Added instruction not to generate posters when required balls or bowling overs are missing/unverified.
+- Locked the approved gritty red/black/gold 4:5 LDCC template structure with large LDCC crest, gold result banner, two-line score block, toss line, four compact innings-based panels, white sponsor strip, and `@londondesperados`.
